@@ -1,16 +1,16 @@
 # Native C ABI
 
-Include the installed `pcre/include/pypcre_abi.h`. Load the `_abi` attribute of the `pcre_ext_c` module using an attached Python thread state. With that capsule and `PYPCRE_ABI_CAPSULE`, call `PyCapsule_GetPointer` to obtain the versioned `PyPcreApi` table. The name inside the capsule is `pypcre._abi`. The table has static storage. Its Python module and capsule references can be released after loading. [Installed header source](https://github.com/ModelCloud/PyPcre/blob/main/pcre/include/pypcre_abi.h)
+Include the installed `pcre/include/pypcre_abi.h`. Load the `_abi` attribute of the `pcre_ext_c` module using an attached Python thread state. With that capsule and `PYPCRE_ABI_CAPSULE`, call `PyCapsule_GetPointer` to obtain the versioned `PyPcreApi` table. The name inside the capsule is `pypcre._abi`. The table has static storage. Its Python module and capsule references can be released after loading. [PyPcre 0.9.0 on PyPI](https://pypi.org/project/PyPcre/0.9.0/)
 
 | ABI | Availability | Function pointers |
 | --- | --- | --- |
 | 1 | [PyPcre 0.7.0 header](https://github.com/ModelCloud/PyPcre/blob/v0.7.0/pcre/include/pypcre_abi.h) | `compile`, `free`, `next_match`, `capture_count` |
 | 2 | [PyPcre 0.8.0 header](https://github.com/ModelCloud/PyPcre/blob/v0.8.0/pcre/include/pypcre_abi.h) | Adds `for_each_match` |
-| 3 | [Current main header](https://github.com/ModelCloud/PyPcre/blob/main/pcre/include/pypcre_abi.h) | Adds `iterator_create`, `iterator_next`, and `iterator_free` |
+| 3 | [PyPcre 0.9.0 header](https://github.com/ModelCloud/PyPcre/blob/26f1dcd149fe0ece1a20233f43cf53027790f39f/pcre/include/pypcre_abi.h) | Adds `iterator_create`, `iterator_next`, and `iterator_free` |
 
 Check `api->version` before reading optional members. A client that supplies compatibility paths can use the v1 prefix on any currently documented version, then select the v2 or v3 entries when available. Use a header that includes every member referenced by the consumer. Consumers that target only the compiled header version can require equality with `PYPCRE_ABI_VERSION`.
 
-The function notes below describe current main. The 0.7.0 and 0.8.0 releases
+The function notes below describe PyPcre 0.9.0. The 0.7.0 and 0.8.0 releases
 reject zero-length pattern input. Native scans in 0.7.0 also require an
 allocatable JIT stack. For systems with PCRE2 built without JIT, use ABI v2
 or later for native scans.

@@ -11,7 +11,7 @@ PyPI publishes source distributions. The GitHub Release workflow builds
 wheels for CPython 3.10 through 3.14 and free-threaded 3.14 as workflow
 artifacts. Linux x86-64 workflow wheels target manylinux with a glibc 2.28
 baseline. Those wheels and macOS workflow wheels bundle the pinned PCRE2
-runtime. [PyPI source files](https://pypi.org/project/PyPcre/#files) · [Release workflow artifacts](https://github.com/ModelCloud/PyPcre/actions/workflows/release.yml)
+runtime. [PyPcre 0.9.0 source files](https://pypi.org/project/PyPcre/0.9.0/#files) · [Release workflow artifacts](https://github.com/ModelCloud/PyPcre/actions/workflows/release.yml)
 
 To install a workflow wheel, download and extract the matching artifact, then
 pass the extracted `.whl` file to `python -m pip install`.

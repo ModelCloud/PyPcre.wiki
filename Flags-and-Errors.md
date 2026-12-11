@@ -56,7 +56,7 @@ PyPcre accepts supported `re.RegexFlag` members from the standard library. `re.A
 `PcreError` is the base exception for PCRE2 errors. `error` and `PatternError`
 are aliases. An error from PCRE2 has a numeric `code` and a symbolic `macro`
 when recognized. After importing `pcre`, `error_code` returns the
-corresponding `PcreErrorCode` member when known. On current main it returns
+corresponding `PcreErrorCode` member when known. In 0.9.0 it returns
 `None` for an absent engine code. Use `getattr(exc, "error_code", None)` to
 handle Python-side failures without an engine code on 0.8 as well.
 
@@ -66,7 +66,7 @@ A compile error's `offset` counts bytes in the pattern received by PCRE2. For a 
 `ERRORS_BY_CODE` maps integer codes to lists of exception classes. Generated
 `PcreError*` types and `PyError*` aliases are exported at package level.
 Catch `PcreErrorDepthlimit` for `PCRE2_ERROR_DEPTHLIMIT` across releases.
-On current main, `PcreErrorRecursionlimit` and `PyErrorRecursionlimit` alias
+In 0.9.0, `PcreErrorRecursionlimit` and `PyErrorRecursionlimit` alias
 that same class. See the generated definitions in [pcre/error.py](https://github.com/ModelCloud/PyPcre/blob/main/pcre/error.py) and [pcre_ext/error.c](https://github.com/ModelCloud/PyPcre/blob/main/pcre_ext/error.c).
 
 ```python

@@ -93,5 +93,5 @@ assert [pattern.findall(subject) for subject in subjects] == [["1"], ["22"]]
 Use explicit compile flags for separate threaded and inline workflows.
 If a 0.8 application changes a cached wrapper through `disable_threads()`
 or `enable_threads()`, a later compilation with the same source and flags can
-reuse that modified wrapper. Current main keeps later source compilations
+reuse that modified wrapper. PyPcre 0.9.0 keeps later source compilations
 consistent with their requested policy.

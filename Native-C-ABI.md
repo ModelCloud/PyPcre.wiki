@@ -4,9 +4,9 @@ Include the installed `pcre/include/pypcre_abi.h`. Load the `_abi` attribute of 
 
 | ABI | Availability | Function pointers |
 | --- | --- | --- |
-| 1 | PyPcre 0.7.0 | `compile`, `free`, `next_match`, `capture_count` |
-| 2 | PyPcre 0.8.0 | Adds `for_each_match` |
-| 3 | Current main | Adds `iterator_create`, `iterator_next`, and `iterator_free` |
+| 1 | [PyPcre 0.7.0 header](https://github.com/ModelCloud/PyPcre/blob/v0.7.0/pcre/include/pypcre_abi.h) | `compile`, `free`, `next_match`, `capture_count` |
+| 2 | [PyPcre 0.8.0 header](https://github.com/ModelCloud/PyPcre/blob/v0.8.0/pcre/include/pypcre_abi.h) | Adds `for_each_match` |
+| 3 | [Current main header](https://github.com/ModelCloud/PyPcre/blob/main/pcre/include/pypcre_abi.h) | Adds `iterator_create`, `iterator_next`, and `iterator_free` |
 
 Check `api->version` before reading optional members. A client that supplies compatibility paths can use the v1 prefix on any currently documented version, then select the v2 or v3 entries when available. Use a header that includes every member referenced by the consumer. Consumers that target only the compiled header version can require equality with `PYPCRE_ABI_VERSION`.
 
@@ -14,7 +14,7 @@ Check `api->version` before reading optional members. A client that supplies com
 
 | Function | Inputs, ownership, and result |
 | --- | --- |
-| `compile(pattern, length, options, errbuf, errcap)` | Reads `length` UTF-8 bytes, with a non-null pointer even at length zero. Returns an owned `pypcre_pattern *` or `NULL`. When available, the compiler diagnostic is written to the caller's buffer and can include a byte offset. Initialize the buffer if you plan to read it on every failure. UTF and UCP are enabled by the ABI. `PYPCRE_UTF` and `PYPCRE_UCP` are the header's named PCRE2 option bits. |
+| `compile(pattern, length, options, errbuf, errcap)` | Reads `length` UTF-8 bytes, with a non-null pointer even at length zero. Returns an owned `pypcre_pattern *` or `NULL`. A diagnostic can include a byte offset. A diagnostic is written only when available, `errbuf` is non-null, and `errcap` is positive. Initialize the buffer if you plan to read it on every failure. UTF and UCP are enabled even when `options` is zero. |
 | `free(pattern)` | Releases one owned reference. Keep a live reference for any in-progress call using the pattern. |
 | `capture_count(pattern)` | Returns the number of compiled captures, excluding the whole match. |
 | `next_match(pattern, subject, length, &offset, &start, &end)` | Scans from the supplied byte offset on the caller-owned subject. Returns `1` with a span and advances the offset, `0` on exhaustion, or `-1` on error. Initialize the offset on the first call, normally to zero. |
@@ -23,7 +23,7 @@ Check `api->version` before reading optional members. A client that supplies com
 | `iterator_next(iterator, &start, &end)` | Returns `1` with the next span, `0` on exhaustion, or `-1` on error. Exhaustion and failure are terminal. They release internal match state and the retained pattern. |
 | `iterator_free(iterator)` | Releases the iterator handle, its subject snapshot, and any remaining internal state. Call it after exhaustion, error, or early stop. |
 
-Spans are half-open byte offsets, including for UTF-8 subjects. The API is intended for nonempty spans and reports whole-match offsets. Engine exceptions are returned as native status codes. A valid call uses a live handle and valid input and output pointers. Supply UTF-8 data and a UTF-8 character boundary for `next_match` offsets. Use the callback or iterator for repeated scans to reuse immutable-subject validation. Inputs passed with a tolerant UTF option can require additional validation.
+Spans are half-open byte offsets, including for UTF-8 subjects. The API is intended for nonempty spans and reports whole-match offsets. Scan failures use a generic native status. A valid call uses a live handle and valid input and output pointers. For normal UTF matching, supply valid UTF-8 data to `next_match` and start at a character boundary. Its JIT fast path relies on both conditions. Use the callback or iterator for repeated scans to reuse immutable-subject validation. Inputs passed with a tolerant UTF option can require additional validation. [PCRE2 JIT reference](https://www.pcre2.org/doc/pcre2jit/)
 
 ## GIL and concurrency
 
@@ -31,6 +31,6 @@ Capsule discovery requires Python C API access. Calls through the returned table
 
 The callback runs synchronously on the calling thread, in that thread's current GIL state. A caller that releases the GIL must keep the callback native or explicitly arrange to attach a Python thread state before invoking Python APIs.
 
-The ABI attempts JIT when available. It can use interpreted matching if host JIT support, compiled JIT code, or a JIT stack is unavailable. It retries after supported JIT errors such as stack exhaustion. Python wrapper settings for caching, threading, and matching limits govern the Python API. The native table uses its own matching state and does not pass through those wrapper controls.
+The current ABI attempts JIT when available. It can use interpreted matching if host JIT support, compiled JIT code, or a JIT stack is unavailable. It retries after supported JIT errors such as stack exhaustion. Python wrapper settings for caching, threading, and matching limits govern the Python API. The native table manages its own matching state and limits.
 
 [Native C example](Native-C-Example) · [Performance and threading](Performance-and-Threading)

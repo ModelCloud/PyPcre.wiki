@@ -52,7 +52,8 @@ main(void)
     pypcre_pattern *pattern = api->compile(
         expression, sizeof(expression) - 1, 0, error, sizeof(error));
     if (pattern == NULL) {
-        fprintf(stderr, "compile failed: %s\n", error);
+        fprintf(stderr, "compile failed: %s\n",
+                error[0] ? error : "no diagnostic available");
         goto finish;
     }
     if (api->capture_count(pattern) != 1) {
@@ -93,7 +94,7 @@ finish:
 Save the example as `pypcre-scan.c`. On macOS or Linux with a C compiler and matching CPython development files, build and run it with the following commands. Use the `python3-config` for the same CPython build as the interpreter you use to locate the installed package.
 
 ```bash
-package_root=$(python -c 'import pathlib, pcre; print(pathlib.Path(pcre.__file__).resolve().parents[1])')
+package_root=$(python -c 'import pathlib, pcre_ext_c; print(pathlib.Path(pcre_ext_c.__file__).resolve().parent)')
 python_libdir=$(python -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')
 python_prefix=$(python -c 'import sys; print(sys.base_prefix)')
 cc -I"$package_root" $(python3-config --embed --cflags) pypcre-scan.c \

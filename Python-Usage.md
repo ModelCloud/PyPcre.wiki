@@ -44,7 +44,15 @@ assert pcre.findall(r"\w+", "café", pcre.ASCII) == ["caf"]
 assert pcre.findall(br"\d+", array("B", b"id=101")) == [b"101"]
 ```
 
-`pcre.ASCII` suppresses the Unicode-property default while retaining UTF interpretation for text. `Flag.NO_UTF` suppresses the default UTF setting. Effective non-UTF text matching accepts ASCII subjects. Use a bytes pattern and subject for byte-oriented work.
+In PyPcre 0.9.0, `pcre.ASCII` suppresses the Unicode-property default while
+retaining UTF interpretation for text. Text retains Unicode case equivalence
+with `pcre.IGNORECASE`. For example, `[a-z]` matches the Kelvin sign with
+both flags in 0.9.0. Published 0.8.0 returns `None` for that lookup.
+[PCRE2 Unicode matching](https://www.pcre2.org/doc/pcre2unicode/)
+
+`Flag.NO_UTF` suppresses the default UTF setting in 0.9.0. Effective non-UTF
+text matching accepts ASCII subjects. Use a bytes pattern and subject for
+byte-oriented work.
 
 For patterns containing Python-style Unicode escapes, opt into translation. The PCRE2 form is normally `\x{...}`.
 

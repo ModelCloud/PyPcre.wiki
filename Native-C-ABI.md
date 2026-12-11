@@ -15,6 +15,10 @@ reject zero-length pattern input. Native scans in 0.7.0 also require an
 allocatable JIT stack. For systems with PCRE2 built without JIT, use ABI v2
 or later for native scans.
 
+`PYPCRE_UTF` and `PYPCRE_UCP` name the UTF and Unicode-property compile bits
+that the capsule enables. Additional compile options use the linked PCRE2
+library's 32-bit option values.
+
 ## Functions and ownership
 
 | Function | Inputs, ownership, and result |
@@ -24,9 +28,9 @@ or later for native scans.
 | `capture_count(pattern)` | Returns the number of compiled captures, excluding the whole match. |
 | `next_match(pattern, subject, length, &offset, &start, &end)` | Scans from the supplied byte offset on the caller-owned subject. Returns `1` with a span and advances the offset, `0` on exhaustion, or `-1` on error. Initialize the offset on the first call, normally to zero. |
 | `for_each_match(pattern, subject, length, callback, context)` | Calls a C callback with each match span while the caller-owned subject stays unchanged. The callback receives `context`, start, and end. Return a nonzero value to stop successfully. The API returns `0` on completion or a callback stop, and `-1` on error. |
-| `iterator_create(pattern, subject, length)` | Copies the subject and retains the pattern. Returns an owned iterator or `NULL`. The caller may release its original subject storage and pattern reference after success. |
-| `iterator_next(iterator, &start, &end)` | Returns `1` with the next span, `0` on exhaustion, or `-1` on error. Exhaustion and failure are terminal. They release internal match state and the retained pattern. |
-| `iterator_free(iterator)` | Releases the iterator handle, its subject snapshot, and any remaining internal state. Call it after exhaustion, error, or early stop. |
+| `iterator_create(pattern, subject, length)` | Copies the subject and retains the pattern. Returns an owned iterator or `NULL`. The caller may release its original subject storage and pattern reference after success. Matching state is allocated on the first pull. |
+| `iterator_next(iterator, &start, &end)` | Returns `1` with the next span, `0` on exhaustion, or `-1` on error. Exhaustion and match failure are terminal and release the snapshot, internal match state, and retained pattern. Oversized match data is released between pulls. |
+| `iterator_free(iterator)` | Releases the iterator handle and any resources it still owns. Call it after exhaustion, error, or early stop. |
 
 Spans are half-open byte offsets, including for UTF-8 subjects. The API is intended for nonempty spans and reports whole-match offsets. Scan failures use a generic native status. A valid call uses a live handle and valid input and output pointers. For normal UTF matching, supply valid UTF-8 data to `next_match` and start at a character boundary. Its JIT fast path relies on both conditions. Use the callback or iterator for repeated scans to reuse immutable-subject validation. Inputs passed with a tolerant UTF option can require additional validation. [PCRE2 JIT reference](https://www.pcre2.org/doc/pcre2jit/)
 
@@ -41,7 +45,10 @@ each pull iterator owns its match state. Synchronize calls and destruction
 for a shared iterator, or give each worker its own iterator. Keep caller-owned
 subjects unchanged during borrowed scans.
 
-The callback runs synchronously on the calling thread, in that thread's current GIL state. A caller that releases the GIL must keep the callback native or explicitly arrange to attach a Python thread state before invoking Python APIs.
+The `pypcre_match_callback` receives a `void *` context and two byte offsets
+of type `size_t`. It runs synchronously on the calling thread in that thread's
+current GIL state. A caller that releases the GIL must use a native callback
+or attach a Python thread state before invoking Python APIs.
 
 The current ABI attempts JIT when available. It can use interpreted matching if host JIT support, compiled JIT code, or a JIT stack is unavailable. It retries after supported JIT errors such as stack exhaustion. Python wrapper settings for caching, threading, and matching limits govern the Python API. The native table manages its own matching state and limits.
 

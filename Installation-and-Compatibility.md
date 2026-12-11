@@ -18,7 +18,8 @@ pass the extracted `.whl` file to `python -m pip install`.
 
 ## Source builds
 
-With the system PCRE2 development headers and library installed, run this command from the checkout.
+On Linux or macOS, install the system PCRE2 development headers and library
+before linking to that runtime. Run this command from a checkout.
 
 ```bash
 python -m pip install .
@@ -30,10 +31,12 @@ Source builds can link system `libpcre2-8` when available. Set `PYPCRE_BUILD_FRO
 PYPCRE_BUILD_FROM_SOURCE=1 python -m pip install --no-cache-dir .
 ```
 
-The build may fetch the pinned PCRE2 source when an initialized submodule or
-vendored source is absent. Add `--force-reinstall` when replacing an existing
-installation. For a source build from PyPI or a custom system library, see the
-[build commands and environment variables](https://github.com/ModelCloud/PyPcre#building).
+Pinned builds need Git and fetch dependency sources when a local checkout is
+unavailable. Native Windows source installs select that build by default and
+require the Visual Studio C++ Build Tools. Building from a standalone source
+archive with pinned dependencies requires access to GitHub. Add
+`--force-reinstall` when replacing an existing installation.
+[Build commands and environment variables](https://github.com/ModelCloud/PyPcre#building)
 
 ## Check the running engine
 
@@ -51,6 +54,10 @@ assert pattern.findall("one two") == ["one", "two"]
 ```
 
 Pattern syntax and options follow the linked PCRE2 version. For example, Perl-style set expressions such as `(?[[a-z] & [^aeiou]])` and `Flag.ALT_EXTENDED_CLASS` require PCRE2 10.45 or later. A system build on PCRE2 10.42 still runs ordinary patterns. [PCRE2 extended classes](https://www.pcre2.org/doc/pcre2pattern/#_perl_extended_character_classes)
+
+With Unicode properties enabled, PCRE2 10.43 adds nonspacing marks and
+connector punctuation to `\w`. That affects both word-class matches and
+`\b` boundaries. [PCRE2 word classes](https://www.pcre2.org/doc/pcre2pattern/#generic-character-types)
 
 Automatic JIT uses interpreted matching if the linked library or host cannot run JIT. Use `Flag.NO_JIT` to select the interpreter explicitly. `Flag.JIT` requests JIT and raises on a host without JIT support. Check `pattern.jit` for the specific pattern because an inline `(*NO_JIT)` directive can disable it. [Performance and threading](Performance-and-Threading)
 

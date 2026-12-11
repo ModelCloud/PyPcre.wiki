@@ -10,6 +10,11 @@ Include the installed `pcre/include/pypcre_abi.h`. Load the `_abi` attribute of 
 
 Check `api->version` before reading optional members. A client that supplies compatibility paths can use the v1 prefix on any currently documented version, then select the v2 or v3 entries when available. Use a header that includes every member referenced by the consumer. Consumers that target only the compiled header version can require equality with `PYPCRE_ABI_VERSION`.
 
+The function notes below describe current main. The 0.7.0 and 0.8.0 releases
+reject zero-length pattern input. Native scans in 0.7.0 also require an
+allocatable JIT stack. For systems with PCRE2 built without JIT, use ABI v2
+or later for native scans.
+
 ## Functions and ownership
 
 | Function | Inputs, ownership, and result |
@@ -27,7 +32,14 @@ Spans are half-open byte offsets, including for UTF-8 subjects. The API is inten
 
 ## GIL and concurrency
 
-Capsule discovery requires Python C API access. Calls through the returned table can run with the GIL released. Patterns are immutable and a live pattern can be shared across threads. Per-call state and scratch reuse are thread-local, and each pull iterator owns its match state. Synchronize calls and destruction for a shared iterator, or give each worker its own iterator. Keep caller-owned subjects unchanged during borrowed scans.
+Capsule discovery requires a Python thread state attached to CPython's main
+interpreter. Finish native calls and release all pattern and iterator handles
+before shutting down the embedding interpreter. Calls through the returned
+table can run with the GIL released. Patterns are immutable and a live pattern
+can be shared across threads. Borrowed scans reuse thread-local scratch, and
+each pull iterator owns its match state. Synchronize calls and destruction
+for a shared iterator, or give each worker its own iterator. Keep caller-owned
+subjects unchanged during borrowed scans.
 
 The callback runs synchronously on the calling thread, in that thread's current GIL state. A caller that releases the GIL must keep the callback native or explicitly arrange to attach a Python thread state before invoking Python APIs.
 

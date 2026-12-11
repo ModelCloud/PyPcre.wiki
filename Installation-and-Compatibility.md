@@ -1,12 +1,20 @@
 # Installation and compatibility
 
-Install PyPcre into a CPython 3.10 or later environment.
+Install PyPcre into a CPython 3.10 or later environment. Import it in the
+main interpreter.
 
 ```bash
 python -m pip install PyPcre
 ```
 
-Release workflows build wheels for CPython 3.10 through 3.14 and the free-threaded 3.14 interpreter. The exact wheel choices depend on the release, platform, and architecture. Linux x86-64 release wheels target manylinux with a glibc 2.28 baseline. Those wheels and macOS release wheels bundle the pinned PCRE2 runtime. [Release files](https://pypi.org/project/PyPcre/#files) · [Release workflow](https://github.com/ModelCloud/PyPcre/blob/main/.github/workflows/release.yml)
+PyPI publishes source distributions. The GitHub Release workflow builds
+wheels for CPython 3.10 through 3.14 and free-threaded 3.14 as workflow
+artifacts. Linux x86-64 workflow wheels target manylinux with a glibc 2.28
+baseline. Those wheels and macOS workflow wheels bundle the pinned PCRE2
+runtime. [PyPI source files](https://pypi.org/project/PyPcre/#files) · [Release workflow artifacts](https://github.com/ModelCloud/PyPcre/actions/workflows/release.yml)
+
+To install a workflow wheel, download and extract the matching artifact, then
+pass the extracted `.whl` file to `python -m pip install`.
 
 ## Source builds
 
@@ -19,17 +27,22 @@ python -m pip install .
 Source builds can link system `libpcre2-8` when available. Set `PYPCRE_BUILD_FROM_SOURCE=1` for a build against the pinned PCRE2 10.46 sources. For example, on a POSIX shell run this command from the checkout.
 
 ```bash
-PYPCRE_BUILD_FROM_SOURCE=1 python -m pip install .
+PYPCRE_BUILD_FROM_SOURCE=1 python -m pip install --no-cache-dir .
 ```
 
-The build may fetch the pinned PCRE2 source when an initialized submodule or vendored source is absent. For a custom system library, see the [build environment variables](https://github.com/ModelCloud/PyPcre#building).
+The build may fetch the pinned PCRE2 source when an initialized submodule or
+vendored source is absent. Add `--force-reinstall` when replacing an existing
+installation. For a source build from PyPI or a custom system library, see the
+[build commands and environment variables](https://github.com/ModelCloud/PyPcre#building).
 
 ## Check the running engine
 
 ```python
+from importlib.metadata import version
+
 import pcre
 
-print("PyPcre", pcre.__version__)
+print("PyPcre", version("PyPcre"))
 print("PCRE2", pcre.pcre_ext_c.get_library_version())
 
 pattern = pcre.compile(r"\w+")

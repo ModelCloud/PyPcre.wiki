@@ -34,6 +34,8 @@ Create a `Pattern` with `pcre.compile()`. All of these lookups accept the same a
 
 Additional methods are `split(subject, maxsplit=0)`, `sub(repl, subject, count=0)`, `subn(repl, subject, count=0)`, and `parallel_map(subjects, *, method="search", pos=0, endpos=None, options=0, max_workers=None)`. `enable_threads()`, `enable_auto_threads()`, and `disable_threads()` set that wrapper's threading policy.
 
+`copy.copy(pattern)` and `copy.deepcopy(pattern)` create wrappers that share the compiled native program and can change their threading policies independently.
+
 | Attribute | Meaning |
 | --- | --- |
 | `pattern` | Pattern text or bytes as passed to the engine after any enabled escape translation. |
@@ -47,6 +49,8 @@ Additional methods are `split(subject, maxsplit=0)`, `sub(repl, subject, count=0
 ## Match
 
 `group(*groups)` returns the whole match when called without arguments. For one selection it returns that group's value and for multiple selections it returns a tuple. `match[group]` selects one group. Group selectors accept names, integers, and objects implementing `__index__`. An unmatched capture returns `None`.
+
+An unknown group selector raises `IndexError`. An unhashable selector can raise `TypeError` when the pattern has named groups.
 
 `groups(default=None)` returns the numbered captures. `groupdict(default=None)` returns named captures. Both use the supplied default for unmatched captures. `start(group=0)`, `end(group=0)`, and `span(group=0)` return offsets or `-1` markers for an unmatched capture. `expand(template)` substitutes capture references in a replacement template.
 

@@ -53,7 +53,11 @@ PyPcre accepts supported `re.RegexFlag` members from the standard library. `re.A
 
 ## Exceptions and error data
 
-`PcreError` is the base exception for PCRE2 errors. `error` and `PatternError` are aliases. Engine errors expose `code`, `macro`, and `error_code`. The last is a `PcreErrorCode` member when the value is known. Compile errors can also expose `offset`. `ERRORS_BY_MACRO` maps PCRE2 macro strings to exception classes. `ERRORS_BY_CODE` maps integer codes to lists of exception classes. Generated `PcreError*` types and `PyError*` aliases are exported at package level. The complete generated definitions are in [pcre/error.py](https://github.com/ModelCloud/PyPcre/blob/main/pcre/error.py) and [pcre_ext/error.c](https://github.com/ModelCloud/PyPcre/blob/main/pcre_ext/error.c).
+`PcreError` is the base exception for PCRE2 errors. `error` and `PatternError` are aliases. An error from PCRE2 has a numeric `code` and a symbolic `macro` when recognized. After importing `pcre`, `error_code` returns the corresponding `PcreErrorCode` member when known, or `None` for an unknown code or a Python-side failure without an engine code.
+
+A compile error's `offset` counts bytes in the pattern received by PCRE2. For a text pattern these are UTF-8 bytes. Unicode escape translation, when enabled, happens before compilation and may change the position of the reported error.
+
+`ERRORS_BY_MACRO` maps PCRE2 macro strings to exception classes. `ERRORS_BY_CODE` maps integer codes to lists of exception classes. Generated `PcreError*` types and `PyError*` aliases are exported at package level. Both `PcreErrorRecursionlimit` and `PyErrorRecursionlimit` catch `PcreErrorDepthlimit`. The canonical macro for that error is `PCRE2_ERROR_DEPTHLIMIT`. The complete generated definitions are in [pcre/error.py](https://github.com/ModelCloud/PyPcre/blob/main/pcre/error.py) and [pcre_ext/error.c](https://github.com/ModelCloud/PyPcre/blob/main/pcre_ext/error.c).
 
 ```python
 import pcre
@@ -66,6 +70,24 @@ except pcre.PatternError as exc:
     assert isinstance(exc, pcre.ERRORS_BY_MACRO[exc.macro])
 else:
     raise AssertionError("expected a pattern compilation error")
+```
+
+```python
+import pcre
+
+try:
+    pcre.compile("é(")
+except pcre.PcreError as exc:
+    assert exc.offset == 3
+else:
+    raise AssertionError("expected a pattern compilation error")
+
+try:
+    pcre.sub(r"(a)", r"\2", "a")
+except pcre.PcreError as exc:
+    assert exc.error_code is None
+else:
+    raise AssertionError("expected a replacement error")
 ```
 
 Argument validation can raise ordinary Python exceptions such as `TypeError`, `ValueError`, `OverflowError`, or `IndexError`. A normal unsuccessful single-match lookup returns `None`.

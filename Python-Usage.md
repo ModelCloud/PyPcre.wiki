@@ -71,3 +71,19 @@ assert results == [["one"], ["two"]]
 ```
 
 Bound lookups accept execution options through `options=`. Compile-time flags use `flags=`. These contexts can assign different meanings to the same bit. `parallel_map()` preserves input order and chooses inline execution or the shared pool based on the pattern and workload. [Flags and errors](Flags-and-Errors) · [Performance and threading](Performance-and-Threading)
+
+Call ordinary bound methods in a loop for explicit inline execution.
+
+```python
+import pcre
+
+source = r"\d+"
+pattern = pcre.compile(source, pcre.Flag.THREADS)
+pattern.disable_threads()
+subjects = ["a1", "b22"]
+assert [pattern.findall(subject) for subject in subjects] == [["1"], ["22"]]
+
+fresh = pcre.compile(source, pcre.Flag.THREADS)
+assert fresh.parallel_map(subjects, method="findall") == [["1"], ["22"]]
+assert pattern.thread_mode == "disabled"
+```

@@ -20,6 +20,10 @@ Import the high-level API as `import pcre`. Signatures below omit type annotatio
 | `template(pattern, flags=0)` | Deprecated compatibility entry point. Use `compile()` for new code. |
 | `parallel_map(pattern, subjects, *, method="search", flags=0, pos=0, endpos=None, options=0, max_workers=None)` | List in subject order. Supported methods are `match`, `search`, `fullmatch`, and `findall`. |
 
+Passing a high-level `Pattern` to `compile()` returns that wrapper.
+`Flag.THREADS` and `Flag.NO_THREADS` update its policy. Compiling the original
+pattern text or bytes uses the policy requested by the flags and defaults.
+
 Use bound lookup methods to pass search bounds or execution options. Replacement strings support numbered references, named references and escaped backslashes. A replacement can be a callable receiving a `Match`. `count` and `maxsplit` are platform-sized signed integers. Zero permits all substitutions or splits and a negative value permits none.
 
 ## Pattern
@@ -34,12 +38,15 @@ Create a `Pattern` with `pcre.compile()`. All of these lookups accept the same a
 
 Additional methods are `split(subject, maxsplit=0)`, `sub(repl, subject, count=0)`, `subn(repl, subject, count=0)`, and `parallel_map(subjects, *, method="search", pos=0, endpos=None, options=0, max_workers=None)`. `enable_threads()`, `enable_auto_threads()`, and `disable_threads()` set that wrapper's threading policy.
 
+With threading disabled, `parallel_map()` raises `RuntimeError`. Bound lookups
+such as `search()` can still be called inline.
+
 `copy.copy(pattern)` and `copy.deepcopy(pattern)` create wrappers that share the compiled native program and can change their threading policies independently.
 
 | Attribute | Meaning |
 | --- | --- |
 | `pattern` | Pattern text or bytes as passed to the engine after any enabled escape translation. |
-| `flags` | Reported compile options. |
+| `flags` | Effective native compile options, including applicable leading inline settings. |
 | `jit` | Whether the pattern has JIT code enabled. An individual execution can still fall back. |
 | `groups` | Number of captures, excluding group zero. |
 | `groupindex` | Mapping from capture names to indices. |

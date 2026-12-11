@@ -11,7 +11,7 @@ Use `pcre.Flag` members in the option context documented for the call. Module ma
 | `JIT` | Explicitly requests JIT compilation. |
 | `NO_JIT` | Selects interpreted matching for the pattern. |
 | `THREADS` | Enables the pattern's threaded execution policy. |
-| `NO_THREADS` | Disables the pattern's threaded execution policy. |
+| `NO_THREADS` | Disables `parallel_map()` on the pattern. Use ordinary lookups for sequential scans. |
 | `COMPAT_UNICODE_ESCAPE` | Translates supported Python-style Unicode escapes into PCRE2 syntax. |
 
 ## Native compile options

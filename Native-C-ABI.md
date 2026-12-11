@@ -1,0 +1,36 @@
+# Native C ABI
+
+Include the installed `pcre/include/pypcre_abi.h`. Load the `_abi` attribute of the `pcre_ext_c` module using an attached Python thread state. With that capsule and `PYPCRE_ABI_CAPSULE`, call `PyCapsule_GetPointer` to obtain the versioned `PyPcreApi` table. The name inside the capsule is `pypcre._abi`. The table has static storage. Its Python module and capsule references can be released after loading. [Installed header source](https://github.com/ModelCloud/PyPcre/blob/main/pcre/include/pypcre_abi.h)
+
+| ABI | Availability | Function pointers |
+| --- | --- | --- |
+| 1 | PyPcre 0.7.0 | `compile`, `free`, `next_match`, `capture_count` |
+| 2 | PyPcre 0.8.0 | Adds `for_each_match` |
+| 3 | Current main | Adds `iterator_create`, `iterator_next`, and `iterator_free` |
+
+Check `api->version` before reading optional members. A client that supplies compatibility paths can use the v1 prefix on any currently documented version, then select the v2 or v3 entries when available. Use a header that includes every member referenced by the consumer. Consumers that target only the compiled header version can require equality with `PYPCRE_ABI_VERSION`.
+
+## Functions and ownership
+
+| Function | Inputs, ownership, and result |
+| --- | --- |
+| `compile(pattern, length, options, errbuf, errcap)` | Reads `length` UTF-8 bytes, with a non-null pointer even at length zero. Returns an owned `pypcre_pattern *` or `NULL`. When available, the compiler diagnostic is written to the caller's buffer and can include a byte offset. Initialize the buffer if you plan to read it on every failure. UTF and UCP are enabled by the ABI. `PYPCRE_UTF` and `PYPCRE_UCP` are the header's named PCRE2 option bits. |
+| `free(pattern)` | Releases one owned reference. Keep a live reference for any in-progress call using the pattern. |
+| `capture_count(pattern)` | Returns the number of compiled captures, excluding the whole match. |
+| `next_match(pattern, subject, length, &offset, &start, &end)` | Scans from the supplied byte offset on the caller-owned subject. Returns `1` with a span and advances the offset, `0` on exhaustion, or `-1` on error. Initialize the offset on the first call, normally to zero. |
+| `for_each_match(pattern, subject, length, callback, context)` | Calls a C callback with each match span while the caller-owned subject stays unchanged. The callback receives `context`, start, and end. Return a nonzero value to stop successfully. The API returns `0` on completion or a callback stop, and `-1` on error. |
+| `iterator_create(pattern, subject, length)` | Copies the subject and retains the pattern. Returns an owned iterator or `NULL`. The caller may release its original subject storage and pattern reference after success. |
+| `iterator_next(iterator, &start, &end)` | Returns `1` with the next span, `0` on exhaustion, or `-1` on error. Exhaustion and failure are terminal. They release internal match state and the retained pattern. |
+| `iterator_free(iterator)` | Releases the iterator handle, its subject snapshot, and any remaining internal state. Call it after exhaustion, error, or early stop. |
+
+Spans are half-open byte offsets, including for UTF-8 subjects. The API is intended for nonempty spans and reports whole-match offsets. Engine exceptions are returned as native status codes. A valid call uses a live handle and valid input and output pointers. Supply UTF-8 data and a UTF-8 character boundary for `next_match` offsets. Use the callback or iterator for repeated scans to reuse immutable-subject validation. Inputs passed with a tolerant UTF option can require additional validation.
+
+## GIL and concurrency
+
+Capsule discovery requires Python C API access. Calls through the returned table can run with the GIL released. Patterns are immutable and a live pattern can be shared across threads. Per-call state and scratch reuse are thread-local, and each pull iterator owns its match state. Synchronize calls and destruction for a shared iterator, or give each worker its own iterator. Keep caller-owned subjects unchanged during borrowed scans.
+
+The callback runs synchronously on the calling thread, in that thread's current GIL state. A caller that releases the GIL must keep the callback native or explicitly arrange to attach a Python thread state before invoking Python APIs.
+
+The ABI attempts JIT when available. It can use interpreted matching if host JIT support, compiled JIT code, or a JIT stack is unavailable. It retries after supported JIT errors such as stack exhaustion. Python wrapper settings for caching, threading, and matching limits govern the Python API. The native table uses its own matching state and does not pass through those wrapper controls.
+
+[Native C example](Native-C-Example) · [Performance and threading](Performance-and-Threading)

@@ -14,4 +14,4 @@ PyPI publishes PyPcre 0.8.0, which uses C ABI v2. Current `main` is the
 unreleased 0.9 series and uses C ABI v3. The reference documents `main` and
 marks relevant release differences. Check your installed distribution version
 with `python -c 'from importlib.metadata import version; print(version("PyPcre"))'`.
-[Release history](https://github.com/ModelCloud/PyPcre/releases)
+[0.9.0 development notes](https://github.com/ModelCloud/PyPcre/blob/main/CHANGELOG.md#090) · [Published releases](https://github.com/ModelCloud/PyPcre/releases)

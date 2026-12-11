@@ -77,13 +77,13 @@ Call ordinary bound methods in a loop for explicit inline execution.
 ```python
 import pcre
 
-source = r"\d+"
-pattern = pcre.compile(source, pcre.Flag.THREADS)
-pattern.disable_threads()
+pattern = pcre.compile(r"\d+", pcre.Flag.NO_THREADS)
 subjects = ["a1", "b22"]
 assert [pattern.findall(subject) for subject in subjects] == [["1"], ["22"]]
-
-fresh = pcre.compile(source, pcre.Flag.THREADS)
-assert fresh.parallel_map(subjects, method="findall") == [["1"], ["22"]]
-assert pattern.thread_mode == "disabled"
 ```
+
+Use explicit compile flags for separate threaded and inline workflows.
+If a 0.8 application changes a cached wrapper through `disable_threads()`
+or `enable_threads()`, a later compilation with the same source and flags can
+reuse that modified wrapper. Current main keeps later source compilations
+consistent with their requested policy.

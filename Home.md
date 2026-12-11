@@ -10,4 +10,8 @@ PyPcre is an 8-bit PCRE2 binding for CPython. Its Python API follows the shape o
 - [Native C ABI](Native-C-ABI) covers the capsule, ABI versions, ownership, offsets, and threading.
 - [Native C example](Native-C-Example) shows capsule loading and all three native iteration styles.
 
-The reference follows the current `main` branch. Compare the [release history](https://github.com/ModelCloud/PyPcre/releases) and the headers shipped in your installed version when using a published release.
+PyPI publishes PyPcre 0.8.0, which uses C ABI v2. Current `main` is the
+unreleased 0.9 series and uses C ABI v3. The reference documents `main` and
+marks relevant release differences. Check your installed distribution version
+with `python -c 'from importlib.metadata import version; print(version("PyPcre"))'`.
+[Release history](https://github.com/ModelCloud/PyPcre/releases)

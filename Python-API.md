@@ -21,8 +21,9 @@ Import the high-level API as `import pcre`. Signatures below omit type annotatio
 | `parallel_map(pattern, subjects, *, method="search", flags=0, pos=0, endpos=None, options=0, max_workers=None)` | List in subject order. Supported methods are `match`, `search`, `fullmatch`, and `findall`. |
 
 Passing a high-level `Pattern` to `compile()` returns that wrapper.
-`Flag.THREADS` and `Flag.NO_THREADS` update its policy. Compiling the original
-pattern text or bytes uses the policy requested by the flags and defaults.
+`Flag.THREADS` and `Flag.NO_THREADS` update its policy. On current main,
+compiling the original pattern text or bytes uses the policy requested by the
+flags and defaults even after a cached wrapper's policy changes.
 
 Use bound lookup methods to pass search bounds or execution options. Replacement strings support numbered references, named references and escaped backslashes. A replacement can be a callable receiving a `Match`. `count` and `maxsplit` are platform-sized signed integers. Zero permits all substitutions or splits and a negative value permits none.
 
@@ -41,7 +42,9 @@ Additional methods are `split(subject, maxsplit=0)`, `sub(repl, subject, count=0
 With threading disabled, `parallel_map()` raises `RuntimeError`. Bound lookups
 such as `search()` can still be called inline.
 
-`copy.copy(pattern)` and `copy.deepcopy(pattern)` create wrappers that share the compiled native program and can change their threading policies independently.
+On current main, `copy.copy(pattern)` and `copy.deepcopy(pattern)` create
+wrappers that share the compiled native program and can change their threading
+policies independently.
 
 | Attribute | Meaning |
 | --- | --- |
